@@ -34,7 +34,7 @@ import lombok.Setter;
 public class Subscription extends BaseEntity {
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "organization_id", nullable = false)
+  @JoinColumn(name = "organization_id", nullable = false, unique = true)
   private Organization organization;
 
   @Enumerated(EnumType.STRING)

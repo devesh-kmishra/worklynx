@@ -12,6 +12,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
@@ -41,6 +42,10 @@ public class ProPassPurchase extends BaseEntity {
   @JoinColumn(name = "organization_id", nullable = false)
   private Organization organization;
 
+  @OneToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "payment_id", nullable = false, unique = true)
+  private Payment payment;
+
   @Column(nullable = false)
   private Instant startsAt;
 
@@ -55,4 +60,6 @@ public class ProPassPurchase extends BaseEntity {
 
   @Column(nullable = false)
   private boolean paid;
+
+  private Instant accessExpiredAt;
 }

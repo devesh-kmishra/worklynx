@@ -2,6 +2,7 @@ package com.worklynx.backend.billing;
 
 import java.time.Instant;
 
+import com.worklynx.backend.billing.enums.BillingProduct;
 import com.worklynx.backend.billing.enums.PaymentProvider;
 import com.worklynx.backend.billing.enums.PaymentStatus;
 import com.worklynx.backend.common.BaseEntity;
@@ -29,7 +30,8 @@ import lombok.Setter;
     @Index(name = "idx_payment_org", columnList = "organization_id"),
     @Index(name = "idx_payment_subscription", columnList = "subscription_id")
 }, uniqueConstraints = {
-    @UniqueConstraint(name = "uk_payment_provider_payment_id", columnNames = { "provider", "provider_payment_id" })
+    @UniqueConstraint(name = "uk_payment_provider_payment_id", columnNames = { "provider", "provider_payment_id" }),
+    @UniqueConstraint(name = "uk_payment_provider_order_id", columnNames = { "provider", "provider_order_id" })
 })
 @Getter
 @Setter
@@ -53,6 +55,10 @@ public class Payment extends BaseEntity {
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private PaymentStatus status;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private BillingProduct product;
 
   @Column(nullable = false)
   private Long amount;
