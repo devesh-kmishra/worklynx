@@ -2,6 +2,7 @@ package com.worklynx.backend.billing;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -71,6 +72,11 @@ public class ProPassActivationService {
       throw new BadRequestException("Invalid payment orderr.");
     }
 
+    if (payment.getAmount() != verifiedAmount
+        || !payment.getCurrency().equalsIgnoreCase(verifiedCurrency)) {
+      throw new BadRequestException("Payment amount or currency does not match the order.");
+    }
+
     // Idempotency
     if (payment.getStatus() == PaymentStatus.CAPTURED) {
 
@@ -87,11 +93,6 @@ public class ProPassActivationService {
 
     if (payment.getStatus() != PaymentStatus.CREATED) {
       throw new BadRequestException("This payment order cannot be verified.");
-    }
-
-    if (payment.getAmount() != verifiedAmount
-        || !payment.getCurrency().equalsIgnoreCase(verifiedCurrency)) {
-      throw new BadRequestException("Payment amount or currency does not match the order.");
     }
 
     if (purchaseRepository.existsByUserId(userId)) {
@@ -149,6 +150,43 @@ public class ProPassActivationService {
     subscriptionRepository.save(subscription);
 
     return toResponse(purchase);
+  }
+
+  @Transactional
+  public boolean activateFromWebhook(
+      String orderId,
+      String paymentId,
+      long amount,
+      String currency) {
+
+    Optional<Payment> paymentOptional = paymentRepository
+        .findByProviderAndProviderOrderId(
+            PaymentProvider.RAZORPAY,
+            orderId);
+
+    // This may be a payment belonging to another product or integration.
+    if (paymentOptional.isEmpty()) {
+      return false;
+    }
+
+    Payment payment = paymentOptional.get();
+
+    if (payment.getProduct() != BillingProduct.PRO_ONE_TIME) {
+      return false;
+    }
+
+    Long organizationId = payment.getOrganization().getId();
+    Long userId = payment.getOrganization().getOwner().getId();
+
+    activate(
+        organizationId,
+        userId,
+        orderId,
+        paymentId,
+        amount,
+        currency);
+
+    return true;
   }
 
   private VerifyProPassPaymentResponse toResponse(

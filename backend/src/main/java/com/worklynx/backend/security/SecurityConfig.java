@@ -42,7 +42,13 @@ public class SecurityConfig {
         .cors(Customizer.withDefaults())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
-            auth -> auth.requestMatchers("/auth/login", "/auth/register", "/auth/refresh", "/oauth2/**", "/login/**")
+            auth -> auth.requestMatchers(
+                "/auth/login",
+                "/auth/register",
+                "/auth/refresh",
+                "/oauth2/**",
+                "/login/**",
+                "/webhooks/razorpay")
                 .permitAll()
                 .anyRequest()
                 .authenticated())
